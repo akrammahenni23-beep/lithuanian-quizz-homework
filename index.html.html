@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Lithuanian Genitive Trainer - Food </title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    margin: 30px;
+    background: #eef0f3;
+  }
+  h2 {
+    margin-bottom: 10px;
+  }
+  .card {
+    background: #fff;
+    padding: 20px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    width: 700px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+  }
+  .result {
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 6px;
+    font-weight: bold;
+    display: none;
+  }
+  .correct {
+    background: #c6f7c2;
+    color: #1a6b00;
+  }
+  .wrong {
+    background: #f9b3b3;
+    color: #7d0000;
+  }
+  button {
+    margin-top: 6px;
+    margin-bottom: 6px;
+    width: 100%;
+    text-align: left;
+    padding: 8px 12px;
+    font-size: 1rem;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<h2>🍽️ Lithuanian Genitive Trainer — Food </h2>
+<p><b>Lietuviškai + English</b><br>
+Choose the correct genitive form. Pasirink teisingą kilmininko formą.</p>
+
+<div id="exercise-container"></div>
+
+<script>
+// Niveau progressif : noms seuls → puis adjectif + nom
+const words = [
+  // Niveau 1 - noms seuls (singulier)
+  {
+    level: 1,
+    nom: "pyragas",
+    gen: "pyrago",
+    wrong: [
+      "pyragas",
+      "pyrage",
+      "pyragų"
+    ],
+    rule: "-as → -o"
+  },
+  {
+    level: 1,
+    nom: "duona",
+    gen: "duonos",
+    wrong: [
+      "duoną",
+      "duona",
+      "duonu"
+    ],
+    rule: "-a → -os"
+  },
+  {
+    level: 1,
+    nom: "sūris",
+    gen: "sūrio",
+    wrong: [
+      "sūris",
+      "sūrį",
+      "sūriu"
+    ],
+    rule: "-is → -io"
+  },
+  {
+    level: 1,
+    nom: "obuolys",
+    gen: "obuolio",
+    wrong: [
+      "obuolys",
+      "obuolį",
+      "obuoliu"
+    ],
+    rule: "-ys → -io"
+  },
+
+  // Niveau 2 - noms seuls (pluriel)
+  {
+    level: 2,
+    nom: "pomidorai",
+    gen: "pomidorų",
+    wrong: [
+      "pomidorai",
+      "pomidorių",
+      "pomidorus"
+    ],
+    rule: "-ai → -ų"
+  },
+  {
+    level: 2,
+    nom: "bulvės",
+    gen: "bulvių",
+    wrong: [
+      "bulves",
+      "bulvių",
+      "bulvės"
+    ],
+    rule: "-ės → -ių"
+  },
+  {
+    level: 2,
+    nom: "vyšnios",
+    gen: "vyšnių",
+    wrong: [
+      "vyšnios",
+      "vyšnių",
+      "vyšnias"
+    ],
+    rule: "-os → -ų"
+  },
+
+  // Niveau 3 - adjectif + nom (singulier)
+  {
+    level: 3,
+    nom: "saldus pyragas",
+    gen: "saldaus pyrago",
+    wrong: [
+      "saldus pyrago",
+      "saldi pyrago",
+      "saldaus pyragas"
+    ],
+    rule: "-us → -aus ; -as → -o"
+  },
+  {
+    level: 3,
+    nom: "šviežia duona",
+    gen: "šviežios duonos",
+    wrong: [
+      "šviežiai duonos",
+      "šviežias duonos",
+      "šviežios duona"
+    ],
+    rule: "-a → -os"
+  },
+  {
+    level: 3,
+    nom: "rūgštus sūris",
+    gen: "rūgštaus sūrio",
+    wrong: [
+      "rūgštus sūrio",
+      "rūgštą sūris",
+      "rūgštą sūrio"
+    ],
+    rule: "-us → -aus ; -is → -ies"
+  },
+  {
+    level: 3,
+    nom: "jaunas obuolys",
+    gen: "jauno obuolio",
+    wrong: [
+      "jaunas obuolio",
+      "jauną obuolio",
+      "jaunas obuolys"
+    ],
+    rule: "-as → -o ; -ys → -io"
+  },
+
+  // Niveau 4 - adjectif + nom (pluriel)
+  {
+    level: 4,
+    nom: "šviežios bulvės",
+    gen: "šviežių bulvių",
+    wrong: [
+      "švieža bulvių",
+      "šviežios bulvės",
+      "šviežios bulves"
+    ],
+    rule: "-ės → -ių"
+  },
+  {
+    level: 4,
+    nom: "sultingos vyšnios",
+    gen: "sultingų vyšnių",
+    wrong: [
+      "sultingos vyšnios",
+      "sultingas vyšnių",
+      "sultingu vyšniu"
+    ],
+    rule: "-os → -ų"
+  }
+];
+
+// fonction mélange tableau
+function shuffle(array) {
+  for (let i = array.length -1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i +1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+  return array;
+}
+
+const container = document.getElementById("exercise-container");
+
+words.forEach((w, idx) => {
+  // options shuffle (1 correct + 3 wrong)
+  const opts = shuffle([w.gen, ...w.wrong]);
+  const letters = ['a', 'b', 'c', 'd'];
+
+  // création carte question
+  const card = document.createElement("div");
+  card.className = "card";
+  card.innerHTML = `
+    <h3>Level ${w.level} — Prašom (<b>${w.nom}</b>)</h3>
+    <p>Select the correct sentence.<br>Pasirink teisingą sakinį.</p>
+    ${opts.map((opt, i) => `
+      <button onclick="checkAnswer(${idx}, '${opt}', '${w.gen}')">
+        ${letters[i]}) Prašom ${opt}
+      </button>
+    `).join("")}
+    <div id="result-${idx}" class="result"></div>
+  `;
+
+  container.appendChild(card);
+});
+
+function checkAnswer(index, chosen, correct) {
+  const result = document.getElementById(`result-${index}`);
+  const w = words[index];
+
+  result.style.display = "block";
+
+  if (chosen === correct) {
+    result.className = "result correct";
+    result.innerHTML = `✔️ Teisingai! Bravo!<br>Correct form: <b>${correct}</b>`;
+  } else {
+    result.className = "result wrong";
+    result.innerHTML = `❌ Neteisinga. Wrong choice.<br>Remember the rule: <b>${w.rule}</b>`;
+  }
+}
+</script>
+
+</body>
+</html>
